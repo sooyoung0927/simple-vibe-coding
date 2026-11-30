@@ -1,0 +1,72 @@
+<!-- step04: 수명을 줘서 휙 나타났다가 서서히 사라지고, 사라지면 랜덤한 위치에서 다시 나타난다. -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>ep08 별똥별 - step04</title>
+<style>
+  body { margin: 0; background: #050a14; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let x, y, age;
+const vx = 6;
+const vy = 3;
+const life = 90;   // 몇 프레임 동안 보이는지
+
+// 랜덤한 위치에서 새로 시작
+function reset() {
+  x = Math.random() * canvas.width * 0.6;
+  y = Math.random() * canvas.height * 0.4;
+  age = 0;
+}
+reset();
+
+function draw() {
+  ctx.fillStyle = "#050a14";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  x = x + vx;
+  y = y + vy;
+  age = age + 1;
+  if (age > life) {
+    reset();
+  }
+
+  // 빨리 밝아지고(8프레임), 천천히 사라진다
+  const alpha = Math.min(age / 8, 1) * (1 - age / life);
+
+  const speed = Math.hypot(vx, vy);
+  const tailX = x - (vx / speed) * 120;
+  const tailY = y - (vy / speed) * 120;
+  const grad = ctx.createLinearGradient(tailX, tailY, x, y);
+  grad.addColorStop(0, "rgba(255, 255, 255, 0)");
+  grad.addColorStop(1, "rgba(255, 255, 255, 0.9)");
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(tailX, tailY);
+  ctx.lineTo(x, y);
+  ctx.stroke();
+
+  ctx.fillStyle = "white";
+  ctx.beginPath();
+  ctx.arc(x, y, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
