@@ -1,0 +1,29 @@
+<!-- step01: 원 하나(별똥별 머리)를 어두운 밤하늘에 그린다. -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>ep08 별똥별 - step01</title>
+<style>
+  body { margin: 0; background: #050a14; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+ctx.fillStyle = "#050a14";
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+ctx.fillStyle = "white";
+ctx.beginPath();
+ctx.arc(canvas.width * 0.2, canvas.height * 0.2, 3, 0, Math.PI * 2);
+ctx.fill();
+</script>
+</body>
+</html>
