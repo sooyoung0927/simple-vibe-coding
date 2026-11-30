@@ -1,0 +1,89 @@
+<!-- step06: 처음엔 빠르다가 점점 느려지고, 꼬리 길이도 속도에 맞춰 짧아진다. (감속) -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>ep08 별똥별 - step06</title>
+<style>
+  body { margin: 0; background: #050a14; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const stars = [];
+
+function reset(s) {
+  s.x = Math.random() * canvas.width * 0.8;
+  s.y = Math.random() * canvas.height * 0.4;
+  const angle = 0.3 + Math.random() * 0.5;
+  const speed = 10 + Math.random() * 10;     // 시작 속도를 더 빠르게
+  s.vx = Math.cos(angle) * speed;
+  s.vy = Math.sin(angle) * speed;
+  s.size = 1.5 + Math.random() * 2;
+  s.life = 50 + Math.random() * 60;
+  s.age = -Math.random() * 120;
+}
+
+for (let i = 0; i < 7; i++) {
+  const s = {};
+  reset(s);
+  stars.push(s);
+}
+
+function drawStar(s) {
+  if (s.age < 0) return;
+
+  const alpha = Math.min(s.age / 8, 1) * (1 - s.age / s.life);
+  const speed = Math.hypot(s.vx, s.vy);
+  const tailLength = speed * 9;   // 빠를수록 꼬리가 길다
+  const tailX = s.x - (s.vx / speed) * tailLength;
+  const tailY = s.y - (s.vy / speed) * tailLength;
+  const grad = ctx.createLinearGradient(tailX, tailY, s.x, s.y);
+  grad.addColorStop(0, "rgba(255, 255, 255, 0)");
+  grad.addColorStop(1, "rgba(255, 255, 255, 0.9)");
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = s.size * 0.7;
+  ctx.beginPath();
+  ctx.moveTo(tailX, tailY);
+  ctx.lineTo(s.x, s.y);
+  ctx.stroke();
+
+  ctx.fillStyle = "white";
+  ctx.beginPath();
+  ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
+function draw() {
+  ctx.fillStyle = "#050a14";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (const s of stars) {
+    s.age = s.age + 1;
+    if (s.age > 0) {
+      s.x = s.x + s.vx;
+      s.y = s.y + s.vy;
+      s.vx = s.vx * 0.97;   // 매 프레임 조금씩 느려진다
+      s.vy = s.vy * 0.97;
+    }
+    if (s.age > s.life) {
+      reset(s);
+    }
+    drawStar(s);
+  }
+
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
