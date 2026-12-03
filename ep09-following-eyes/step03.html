@@ -1,0 +1,51 @@
+<!-- step03: 눈 한가운데에 까만 눈동자를 더한다. (아직 가만히 있음) -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>ep09 눈동자 따라오기 - step03</title>
+<style>
+  body { margin: 0; background: #fdf3e1; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const cx = canvas.width / 2;
+const cy = canvas.height / 2;
+const R = Math.min(canvas.width, canvas.height) * 0.3; // 얼굴 반지름
+const eyeR = R * 0.28;                                   // 눈 반지름
+const pupilR = eyeR * 0.5;                               // 눈동자 반지름
+const eyeY = cy - R * 0.1;
+const leftEyeX = cx - R * 0.4;
+const rightEyeX = cx + R * 0.4;
+
+ctx.fillStyle = "#ffcf5c";
+ctx.beginPath();
+ctx.arc(cx, cy, R, 0, Math.PI * 2);
+ctx.fill();
+
+// 눈 하나를 그리는 함수 (흰자 + 눈동자)
+function drawEye(x, y) {
+  ctx.fillStyle = "white";
+  ctx.beginPath();
+  ctx.arc(x, y, eyeR, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#2b1d12";
+  ctx.beginPath();
+  ctx.arc(x, y, pupilR, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+drawEye(leftEyeX, eyeY);
+drawEye(rightEyeX, eyeY);
+</script>
+</body>
+</html>
