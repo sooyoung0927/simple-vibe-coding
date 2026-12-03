@@ -1,0 +1,73 @@
+<!-- step04: 마우스 쪽으로 눈동자가 움직인다. (눈 밖으로 나가지 않게 제한) -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>ep09 눈동자 따라오기 - step04</title>
+<style>
+  body { margin: 0; background: #fdf3e1; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const cx = canvas.width / 2;
+const cy = canvas.height / 2;
+const R = Math.min(canvas.width, canvas.height) * 0.3; // 얼굴 반지름
+const eyeR = R * 0.28;                                   // 눈 반지름
+const pupilR = eyeR * 0.5;                               // 눈동자 반지름
+const maxMove = eyeR - pupilR - 2;                       // 눈동자가 움직일 수 있는 최대 거리
+const eyeY = cy - R * 0.1;
+const leftEyeX = cx - R * 0.4;
+const rightEyeX = cx + R * 0.4;
+
+// 마우스 위치 (처음엔 화면 가운데)
+let mouseX = cx;
+let mouseY = cy;
+window.addEventListener("mousemove", function (e) {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+});
+
+// 눈 하나를 그리는 함수 (흰자 + 눈동자)
+function drawEye(x, y) {
+  ctx.fillStyle = "white";
+  ctx.beginPath();
+  ctx.arc(x, y, eyeR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 이 눈에서 마우스까지의 방향과 거리
+  const dx = mouseX - x;
+  const dy = mouseY - y;
+  const angle = Math.atan2(dy, dx);
+  const dist = Math.min(Math.sqrt(dx * dx + dy * dy), maxMove);
+
+  ctx.fillStyle = "#2b1d12";
+  ctx.beginPath();
+  ctx.arc(x + Math.cos(angle) * dist, y + Math.sin(angle) * dist, pupilR, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#ffcf5c";
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.fill();
+
+  drawEye(leftEyeX, eyeY);
+  drawEye(rightEyeX, eyeY);
+
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
