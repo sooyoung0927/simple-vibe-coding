@@ -1,0 +1,30 @@
+<!-- step01: 동그란 얼굴 하나를 화면 가운데에 그린다. -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>ep09 눈동자 따라오기 - step01</title>
+<style>
+  body { margin: 0; background: #fdf3e1; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const cx = canvas.width / 2;
+const cy = canvas.height / 2;
+const R = Math.min(canvas.width, canvas.height) * 0.3; // 얼굴 반지름
+
+ctx.fillStyle = "#ffcf5c";
+ctx.beginPath();
+ctx.arc(cx, cy, R, 0, Math.PI * 2);
+ctx.fill();
+</script>
+</body>
+</html>
