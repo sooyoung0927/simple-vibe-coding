@@ -1,0 +1,117 @@
+<!-- step06: 가끔 눈을 깜빡인다. (눈꺼풀이 위에서 내려왔다 올라감, 간격은 랜덤) -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>ep09 눈동자 따라오기 - step06</title>
+<style>
+  body { margin: 0; background: #fdf3e1; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const cx = canvas.width / 2;
+const cy = canvas.height / 2;
+const R = Math.min(canvas.width, canvas.height) * 0.3; // 얼굴 반지름
+const eyeR = R * 0.28;                                   // 눈 반지름
+const pupilR = eyeR * 0.5;                               // 눈동자 반지름
+const maxMove = eyeR - pupilR - 2;                       // 눈동자가 움직일 수 있는 최대 거리
+const eyeY = cy - R * 0.1;
+const leftEyeX = cx - R * 0.4;
+const rightEyeX = cx + R * 0.4;
+
+// 마우스 위치 (처음엔 화면 가운데)
+let mouseX = cx;
+let mouseY = cy;
+window.addEventListener("mousemove", function (e) {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+});
+
+// 눈이 실제로 바라보는 위치 (마우스를 천천히 따라간다)
+let gazeX = cx;
+let gazeY = cy;
+
+// 깜빡임: 0이면 활짝 뜬 눈, 1이면 완전히 감은 눈
+let blink = 0;
+let blinkStart = 0;                       // 깜빡임이 시작된 시각
+let nextBlink = 2000 + Math.random() * 3000; // 다음 깜빡임 시각 (ms)
+const blinkTime = 160;                    // 깜빡임 한 번에 걸리는 시간 (ms)
+
+function updateBlink(now) {
+  if (blinkStart === 0 && now > nextBlink) {
+    blinkStart = now;
+  }
+  if (blinkStart > 0) {
+    const t = (now - blinkStart) / blinkTime;
+    if (t >= 1) {
+      blink = 0;
+      blinkStart = 0;
+      nextBlink = now + 2000 + Math.random() * 3500;
+      // 가끔(20%) 바로 한 번 더 깜빡인다
+      if (Math.random() < 0.2) nextBlink = now + 150;
+    } else {
+      blink = Math.sin(t * Math.PI); // 0 -> 1 -> 0
+    }
+  }
+}
+
+// 눈 하나를 그리는 함수 (흰자 + 눈동자)
+function drawEye(x, y) {
+  ctx.fillStyle = "white";
+  ctx.beginPath();
+  ctx.arc(x, y, eyeR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 이 눈에서 마우스까지의 방향과 거리
+  const dx = gazeX - x;
+  const dy = gazeY - y;
+  const angle = Math.atan2(dy, dx);
+  const dist = Math.min(Math.sqrt(dx * dx + dy * dy), maxMove);
+
+  ctx.fillStyle = "#2b1d12";
+  ctx.beginPath();
+  ctx.arc(x + Math.cos(angle) * dist, y + Math.sin(angle) * dist, pupilR, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 눈꺼풀: 눈 모양으로 잘라낸 뒤, 위에서부터 얼굴색으로 덮는다
+  if (blink > 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, eyeR, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = "#ffcf5c";
+    ctx.fillRect(x - eyeR, y - eyeR, eyeR * 2, eyeR * 2 * blink);
+    ctx.restore();
+  }
+}
+
+function draw(now) {
+  updateBlink(now);
+  // 남은 거리의 12%만큼만 이동 -> 가까울수록 느려져서 부드럽다
+  gazeX += (mouseX - gazeX) * 0.12;
+  gazeY += (mouseY - gazeY) * 0.12;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#ffcf5c";
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.fill();
+
+  drawEye(leftEyeX, eyeY);
+  drawEye(rightEyeX, eyeY);
+
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
