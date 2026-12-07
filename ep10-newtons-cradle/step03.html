@@ -1,0 +1,66 @@
+<!-- step03: 공을 5개로 늘려서 나란히 매단다. (아직 가만히 있음) -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>ep10 뉴턴의 요람 - step03</title>
+<style>
+  body { margin: 0; background: #1d2433; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const r = Math.min(canvas.width, canvas.height) * 0.05; // 공 반지름
+const L = canvas.height * 0.45;                          // 줄 길이
+const barY = canvas.height * 0.15;                       // 위쪽 막대 높이
+
+const count = 5;
+const balls = [];
+for (let i = 0; i < count; i++) {
+  // 공끼리 딱 붙도록 지름(r * 2) 간격으로 놓는다
+  const px = canvas.width / 2 + (i - (count - 1) / 2) * r * 2;
+  balls.push({ px: px, angle: 0, omega: 0 });
+}
+
+// 공의 위치: 매달린 곳에서 줄 길이만큼, 각도 방향으로 떨어진 자리
+function ballX(b) { return b.px + L * Math.sin(b.angle); }
+function ballY(b) { return barY + L * Math.cos(b.angle); }
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // 위쪽 막대
+  ctx.fillStyle = "#8a6a45";
+  ctx.fillRect(balls[0].px - r * 2, barY - 8, r * 2 * count + r * 2, 8);
+
+  for (const b of balls) {
+    const x = ballX(b);
+    const y = ballY(b);
+
+    // 줄
+    ctx.strokeStyle = "#cfd6e0";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(b.px, barY);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+
+    // 공
+    ctx.fillStyle = "#c9d1dc";
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+draw();
+</script>
+</body>
+</html>
