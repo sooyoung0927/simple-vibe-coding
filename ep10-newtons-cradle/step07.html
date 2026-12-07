@@ -1,0 +1,149 @@
+<!-- step07: 마우스로 맨 왼쪽/오른쪽 공을 잡아당겼다 놓을 수 있다. -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>ep10 뉴턴의 요람 - step07</title>
+<style>
+  body { margin: 0; background: #1d2433; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const r = Math.min(canvas.width, canvas.height) * 0.05; // 공 반지름
+const L = canvas.height * 0.45;                          // 줄 길이
+const barY = canvas.height * 0.15;                       // 위쪽 막대 높이
+
+const count = 5;
+const balls = [];
+for (let i = 0; i < count; i++) {
+  // 공끼리 딱 붙도록 지름(r * 2) 간격으로 놓는다
+  const px = canvas.width / 2 + (i - (count - 1) / 2) * r * 2;
+  balls.push({ px: px, angle: 0, omega: 0 });
+}
+
+balls[0].angle = -0.7; // 처음에는 첫 번째 공을 들어 올려 둔다
+
+const k = 14;        // 중력 세기 (클수록 빨리 흔들린다)
+const dt = 1 / 60;   // 한 프레임의 시간
+
+// 공 하나를 시간 h만큼 움직인다
+function moveBall(b, h) {
+  // 중력: 옆으로 기울수록 제자리로 끌어당기는 힘이 세다 (각가속도)
+  const acc = -k * Math.sin(b.angle);
+  b.omega += acc * h;
+  b.omega -= b.omega * 0.25 * h; // 공기 저항: 속도가 조금씩 줄어든다
+  b.angle += b.omega * h;
+}
+
+// 공 옆으로 움직이는 속도
+function speedX(b) { return L * Math.cos(b.angle) * b.omega; }
+
+// 부딪힌 공끼리 속도를 맞바꾼다 (무게가 같은 공의 탄성 충돌)
+function collide() {
+  // 충격이 끝까지 전달되도록 여러 번 훑는다
+  for (let pass = 0; pass < count; pass++) {
+    for (let i = 0; i < count - 1; i++) {
+      const a = balls[i];
+      const b = balls[i + 1];
+      const touching = ballX(b) - ballX(a) <= r * 2 + 0.01;
+      if (touching && speedX(a) > speedX(b) + 0.001) {
+        const temp = a.omega;
+        a.omega = b.omega;
+        b.omega = temp;
+      }
+    }
+  }
+}
+
+// 공의 위치: 매달린 곳에서 줄 길이만큼, 각도 방향으로 떨어진 자리
+function ballX(b) { return b.px + L * Math.sin(b.angle); }
+function ballY(b) { return barY + L * Math.cos(b.angle); }
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // 위쪽 막대
+  ctx.fillStyle = "#8a6a45";
+  ctx.fillRect(balls[0].px - r * 2, barY - 8, r * 2 * count + r * 2, 8);
+
+  for (const b of balls) {
+    const x = ballX(b);
+    const y = ballY(b);
+
+    // 줄
+    ctx.strokeStyle = "#cfd6e0";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(b.px, barY);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+
+    // 공
+    ctx.fillStyle = "#c9d1dc";
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// ----- 마우스로 끝 공 잡아당기기 -----
+let dragging = null; // 지금 잡고 있는 공
+
+canvas.style.touchAction = "none";
+
+canvas.addEventListener("pointerdown", function (e) {
+  // 맨 왼쪽 공과 맨 오른쪽 공만 잡을 수 있다
+  for (const b of [balls[0], balls[count - 1]]) {
+    const dx = e.clientX - ballX(b);
+    const dy = e.clientY - ballY(b);
+    if (Math.hypot(dx, dy) < r * 1.3) {
+      dragging = b;
+      b.omega = 0;
+    }
+  }
+});
+
+canvas.addEventListener("pointermove", function (e) {
+  if (!dragging) return;
+  // 매달린 곳에서 마우스를 바라보는 각도를 구한다
+  let angle = Math.atan2(e.clientX - dragging.px, e.clientY - barY);
+  // 바깥쪽으로만, 너무 높이 올라가지 않게 제한한다
+  if (dragging === balls[0]) {
+    angle = Math.max(-1.3, Math.min(0, angle));
+  } else {
+    angle = Math.max(0, Math.min(1.3, angle));
+  }
+  dragging.angle = angle;
+  dragging.omega = 0;
+});
+
+window.addEventListener("pointerup", function () {
+  dragging = null; // 손을 놓으면 중력으로 흔들리기 시작한다
+});
+
+
+const SUB = 8; // 한 프레임을 잘게 나눠서 계산하면 충돌을 놓치지 않는다
+
+function loop() {
+  for (let s = 0; s < SUB; s++) {
+    for (const b of balls) {
+      if (b !== dragging) moveBall(b, dt / SUB);
+    }
+    collide();
+    if (dragging) dragging.omega = 0; // 잡고 있는 공은 손을 따라간다
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
