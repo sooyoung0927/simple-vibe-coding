@@ -1,0 +1,76 @@
+<!-- step04: 방울을 여러 개로 늘리고, 크기·위치·속도를 제각각 무작위로 정한다. 큰 방울이 더 빨리 뜬다. -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>ep11 비눗방울 - step04</title>
+<style>
+  body { margin: 0; background: linear-gradient(#0b2a4a, #1d6a8f); overflow: hidden; height: 100vh; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+function random(min, max) {
+  return min + Math.random() * (max - min);
+}
+
+function drawBubble(x, y, r) {
+  const g = ctx.createRadialGradient(x, y, r * 0.5, x, y, r);
+  g.addColorStop(0, "rgba(255, 255, 255, 0.03)");
+  g.addColorStop(1, "rgba(255, 255, 255, 0.3)");
+  ctx.fillStyle = g;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.6)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+  ctx.beginPath();
+  ctx.ellipse(x - r * 0.4, y - r * 0.45, r * 0.18, r * 0.1, -0.7, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// 새 방울 하나를 만든다. startAnywhere가 true면 화면 아무 높이에서나 시작
+function makeBubble(startAnywhere) {
+  const r = random(8, 45);
+  return {
+    x: random(0, canvas.width),
+    y: startAnywhere ? random(0, canvas.height) : canvas.height + r,
+    r: r,
+    speed: random(0.2, 0.6),
+    maxSpeed: 0.8 + r * 0.04, // 클수록 빠르다
+  };
+}
+
+const bubbles = [];
+for (let i = 0; i < 30; i++) {
+  bubbles.push(makeBubble(true));
+}
+
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (let i = 0; i < bubbles.length; i++) {
+    const b = bubbles[i];
+    b.speed = Math.min(b.speed + 0.01, b.maxSpeed);
+    b.y -= b.speed;
+    if (b.y < -b.r) {
+      bubbles[i] = makeBubble(false); // 위로 나가면 새 방울로 교체
+    }
+    drawBubble(b.x, b.y, b.r);
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
