@@ -1,0 +1,80 @@
+<!-- step05: 방울이 올라가면서 좌우로 살랑살랑 흔들린다(사인 곡선). -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>ep11 비눗방울 - step05</title>
+<style>
+  body { margin: 0; background: linear-gradient(#0b2a4a, #1d6a8f); overflow: hidden; height: 100vh; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+function random(min, max) {
+  return min + Math.random() * (max - min);
+}
+
+function drawBubble(x, y, r) {
+  const g = ctx.createRadialGradient(x, y, r * 0.5, x, y, r);
+  g.addColorStop(0, "rgba(255, 255, 255, 0.03)");
+  g.addColorStop(1, "rgba(255, 255, 255, 0.3)");
+  ctx.fillStyle = g;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.6)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+  ctx.beginPath();
+  ctx.ellipse(x - r * 0.4, y - r * 0.45, r * 0.18, r * 0.1, -0.7, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function makeBubble(startAnywhere) {
+  const r = random(8, 45);
+  return {
+    x: random(0, canvas.width),
+    y: startAnywhere ? random(0, canvas.height) : canvas.height + r,
+    r: r,
+    speed: random(0.2, 0.6),
+    maxSpeed: 0.8 + r * 0.04,
+    phase: random(0, Math.PI * 2), // 흔들림의 시작 위치
+    swayAmount: random(0.3, 1.2),  // 얼마나 크게 흔들리는지
+    swaySpeed: random(0.01, 0.03), // 얼마나 빨리 흔들리는지
+  };
+}
+
+const bubbles = [];
+for (let i = 0; i < 30; i++) {
+  bubbles.push(makeBubble(true));
+}
+
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (let i = 0; i < bubbles.length; i++) {
+    const b = bubbles[i];
+    b.speed = Math.min(b.speed + 0.01, b.maxSpeed);
+    b.y -= b.speed;
+    b.phase += b.swaySpeed;
+    b.x += Math.sin(b.phase) * b.swayAmount; // 좌우로 살랑
+    if (b.y < -b.r) {
+      bubbles[i] = makeBubble(false);
+    }
+    drawBubble(b.x, b.y, b.r);
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
